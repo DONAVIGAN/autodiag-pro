@@ -1,532 +1,545 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="AutoDiag" />
-  <meta name="theme-color" content="#f97316" />
-  <meta name="description" content="Expert IA de diagnostic automobile - Codes OBD, analyse photos, dossiers véhicules" />
-
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no"/>
+  <meta name="mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+  <meta name="apple-mobile-web-app-title" content="AutoDiag"/>
+  <meta name="theme-color" content="#f97316"/>
   <title>AutoDiag Pro</title>
-
-  <link rel="manifest" href="/manifest.json" />
-  <link rel="apple-touch-icon" href="/icons/icon-192.png" />
-  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
-
-  <!-- Google Fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-
+  <link rel="manifest" href="manifest.json"/>
+  <link rel="apple-touch-icon" href="icons/icon-192.png"/>
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
   <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
   <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
   <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
-
   <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body, #root {
-      height: 100%; width: 100%;
-      overflow: hidden;
-      background: #0b1120;
-      font-family: 'DM Sans', system-ui, sans-serif;
-      -webkit-font-smoothing: antialiased;
-      -webkit-tap-highlight-color: transparent;
-    }
-    /* Safe area for notch phones */
-    body { padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); }
-    ::-webkit-scrollbar { width: 3px; }
-    ::-webkit-scrollbar-thumb { background: rgba(249,115,22,.3); border-radius: 2px; }
+    *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+    html,body,#root{height:100%;width:100%;overflow:hidden;background:#0a0f1e;font-family:'DM Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+    body{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+    ::-webkit-scrollbar{width:0}
+    textarea,input,select{font-family:'DM Sans',system-ui,sans-serif}
+    textarea:focus,input:focus,select:focus{outline:none}
+    textarea{resize:none}
 
-    /* Install banner */
-    #install-banner {
-      display: none;
-      position: fixed; bottom: 80px; left: 12px; right: 12px; z-index: 9999;
-      background: linear-gradient(135deg, #1e293b, #0f172a);
-      border: 1px solid rgba(249,115,22,0.4);
-      border-radius: 14px; padding: 14px 16px;
-      box-shadow: 0 8px 32px rgba(0,0,0,0.5);
-      animation: slideUp .4s ease-out;
-    }
-    #install-banner.show { display: flex; align-items: center; gap: 12px; }
-    @keyframes slideUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+    /* SPLASH */
+    #splash{position:fixed;inset:0;z-index:9999;background:linear-gradient(160deg,#0a0f1e,#111827);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .7s ease}
+    #splash.hide{opacity:0;pointer-events:none}
+    .sp-icon{width:100px;height:100px;border-radius:28px;background:linear-gradient(135deg,#f97316,#dc2626);display:flex;align-items:center;justify-content:center;font-size:54px;box-shadow:0 0 60px rgba(249,115,22,.6);animation:glow 2s ease-in-out infinite}
+    @keyframes glow{0%,100%{box-shadow:0 0 40px rgba(249,115,22,.5)}50%{box-shadow:0 0 80px rgba(249,115,22,.9)}}
+    .sp-title{margin-top:22px;font-family:'Rajdhani',sans-serif;font-size:36px;font-weight:700;color:#fff;letter-spacing:2px}
+    .sp-sub{margin-top:6px;font-size:13px;color:rgba(255,255,255,.4);letter-spacing:1px}
+    .sp-bar{margin-top:50px;width:160px;height:3px;background:rgba(255,255,255,.1);border-radius:3px;overflow:hidden}
+    .sp-prog{height:100%;width:0;background:linear-gradient(90deg,#f97316,#dc2626);border-radius:3px;animation:prog 2s ease-out forwards}
+    @keyframes prog{to{width:100%}}
 
-    /* Splash screen */
-    #splash {
-      position: fixed; inset: 0; z-index: 99999;
-      background: linear-gradient(160deg, #0b1120, #111827);
-      display: flex; flex-direction: column;
-      align-items: center; justify-content: center;
-      transition: opacity .6s ease;
-    }
-    #splash.hide { opacity: 0; pointer-events: none; }
-    .splash-icon {
-      width: 90px; height: 90px; border-radius: 22px;
-      background: linear-gradient(135deg, #f97316, #dc2626);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 48px;
-      box-shadow: 0 8px 40px rgba(249,115,22,.5);
-      animation: pulse-icon 1.5s ease-in-out infinite;
-    }
-    @keyframes pulse-icon {
-      0%,100% { box-shadow: 0 8px 40px rgba(249,115,22,.5); }
-      50% { box-shadow: 0 8px 60px rgba(249,115,22,.8); }
-    }
-    .splash-title {
-      margin-top: 20px;
-      font-family: 'Rajdhani', sans-serif;
-      font-size: 32px; font-weight: 700;
-      color: #f1f5f9; letter-spacing: 1px;
-    }
-    .splash-sub { margin-top: 6px; font-size: 13px; color: rgba(255,255,255,.4); }
-    .splash-bar {
-      margin-top: 40px; width: 140px; height: 3px;
-      background: rgba(255,255,255,.1); border-radius: 2px; overflow: hidden;
-    }
-    .splash-progress {
-      height: 100%; width: 0%;
-      background: linear-gradient(90deg, #f97316, #dc2626);
-      border-radius: 2px;
-      animation: load 1.8s ease-out forwards;
-    }
-    @keyframes load { to { width: 100%; } }
+    @keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes blink{0%,100%{opacity:.3;transform:scale(.8)}50%{opacity:1;transform:scale(1.2)}}
+    @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+    @keyframes shimmer{0%{background-position:200% center}100%{background-position:-200% center}}
   </style>
 </head>
 <body>
-
-<!-- Splash Screen -->
 <div id="splash">
-  <div class="splash-icon">🚗</div>
-  <div class="splash-title">AutoDiag Pro</div>
-  <div class="splash-sub">Expert IA Diagnostic Automobile</div>
-  <div class="splash-bar"><div class="splash-progress"></div></div>
+  <div class="sp-icon">🚗</div>
+  <div class="sp-title">AutoDiag Pro</div>
+  <div class="sp-sub">EXPERT IA AUTOMOBILE</div>
+  <div class="sp-bar"><div class="sp-prog"></div></div>
 </div>
-
-<!-- Install Banner (Android Chrome) -->
-<div id="install-banner">
-  <div style="font-size:28px">📲</div>
-  <div style="flex:1">
-    <div style="font-size:13px;font-weight:700;color:#f1f5f9">Installer AutoDiag Pro</div>
-    <div style="font-size:11px;color:rgba(255,255,255,.45);margin-top:2px">Ajoutez à l'écran d'accueil pour y accéder comme une vraie app</div>
-  </div>
-  <button id="install-btn" style="
-    padding:7px 14px; border-radius:8px; border:none;
-    background:linear-gradient(135deg,#f97316,#dc2626);
-    color:#fff; font-size:12px; font-weight:700;
-    cursor:pointer; font-family:inherit;
-    box-shadow:0 4px 12px rgba(249,115,22,.4);
-  ">Installer</button>
-  <button id="dismiss-btn" style="
-    background:none; border:none; color:rgba(255,255,255,.4);
-    font-size:18px; cursor:pointer; padding:0 4px;
-  ">✕</button>
-</div>
-
 <div id="root"></div>
 
 <script type="text/babel">
-const { useState, useRef, useEffect } = React;
+const {useState,useRef,useEffect,useCallback}=React;
 
-// ── CONSTANTS ────────────────────────────────────────────────────────────────
-const SYSTEM_PROMPT = `Tu es AutoDiag Pro, un expert automobile IA de niveau professionnel.
-Tu peux analyser : codes OBD/DTC, photos de tableau de bord, photos de pièces, descriptions de comportements anormaux.
+const SYS=`Tu es AutoDiag Pro, expert automobile IA professionnel. Analyse codes OBD/DTC, photos tableau de bord, pièces, symptômes.
 
-Pour CHAQUE demande, structure ta réponse :
-
+Structure TOUJOURS ta réponse :
 ## 🔍 DIAGNOSTIC
-Identifie précisément le problème. Si c'est une image, décris ce que tu vois (voyants, jauges, anomalies visuelles).
-
-## ⚠️ NIVEAU DE GRAVITÉ
-Indique : 🔴 CRITIQUE / 🟠 SÉRIEUX / 🟡 MODÉRÉ / 🟢 MINEUR
-
+## ⚠️ GRAVITÉ : 🔴 CRITIQUE / 🟠 SÉRIEUX / 🟡 MODÉRÉ / 🟢 MINEUR
 ## 🎯 CAUSES PROBABLES
-Liste ordonnée par fréquence (1 = plus probable).
-
-## 🔬 COMMENT CONFIRMER
-Tests ou mesures à effectuer.
-
 ## 🛠️ RÉPARATION
-Étapes détaillées. Préciser si DIY possible ou mécanicien requis.
-
 ## 💶 COÛT ESTIMATIF
-Fourchette : pièces seules + avec main d'œuvre.
-
 ## 🚦 PEUT-ON ROULER ?
-Conseil clair et conditions.
 
-Réponds dans la langue de l'utilisateur. Sois précis, pratique et bienveillant.`;
+Réponds dans la langue de l'utilisateur. Sois précis et pratique.`;
 
-const STORAGE_KEY = "autodiag_v2";
-const load = () => { try { return JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]"); } catch { return []; } };
-const save = (d) => localStorage.setItem(STORAGE_KEY, JSON.stringify(d));
-const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
-const b64 = (file) => new Promise((res,rej) => { const r=new FileReader(); r.onload=()=>res(r.result.split(",")[1]); r.onerror=()=>rej(); r.readAsDataURL(file); });
-const fmt = (iso) => new Date(iso).toLocaleDateString("fr-FR",{day:"2-digit",month:"short",year:"numeric"});
-const getSev = (t) => t.includes("🔴")?"🔴":t.includes("🟠")?"🟠":t.includes("🟡")?"🟡":t.includes("🟢")?"🟢":"🟡";
-const SC = {"🔴":"#ef4444","🟠":"#f97316","🟡":"#eab308","🟢":"#22c55e"};
-const SL = {pending:"En attente",inprogress:"En cours",done:"Résolu ✓",monitoring:"Surveillance"};
-const STC = {pending:"#94a3b8",inprogress:"#f97316",done:"#22c55e",monitoring:"#60a5fa"};
+const SK="autodiag_v3";
+const ld=()=>{try{return JSON.parse(localStorage.getItem(SK)||"[]")}catch{return[]}};
+const sv=(d)=>localStorage.setItem(SK,JSON.stringify(d));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const b64=(f)=>new Promise((r,j)=>{const x=new FileReader();x.onload=()=>r(x.result.split(",")[1]);x.onerror=j;x.readAsDataURL(f)});
+const fdt=(iso)=>new Date(iso).toLocaleDateString("fr-FR",{day:"2-digit",month:"short",year:"numeric"});
+const gsv=(t)=>t.includes("🔴")?"🔴":t.includes("🟠")?"🟠":t.includes("🟡")?"🟡":t.includes("🟢")?"🟢":"🟡";
+const SC={"🔴":"#ef4444","🟠":"#f97316","🟡":"#eab308","🟢":"#22c55e"};
+const SL={pending:"En attente",inprogress:"En cours",done:"Résolu ✓",monitoring:"Surveillance"};
 
-// ── SMALL COMPONENTS ────────────────────────────────────────────────────────
-function Dots() {
-  return <div style={{display:"flex",gap:5,alignItems:"center",padding:"6px 0"}}>
-    {[0,1,2].map(i=><div key={i} style={{width:7,height:7,borderRadius:"50%",background:"#f97316",animation:`blink 1.2s ease-in-out ${i*.2}s infinite`}}/>)}
-  </div>;
-}
-function Badge({color,children}) {
-  return <span style={{padding:"2px 8px",borderRadius:20,fontSize:10,fontWeight:700,background:color+"22",color,border:`1px solid ${color}44`}}>{children}</span>;
-}
+// ── DOTS ──
+function Dots(){return <div style={{display:"flex",gap:5,padding:"4px 0"}}>{[0,1,2].map(i=><div key={i} style={{width:7,height:7,borderRadius:"50%",background:"#f97316",animation:`blink 1.2s ease-in-out ${i*.2}s infinite`}}/>)}</div>}
 
-// ── VEHICLE CARD ─────────────────────────────────────────────────────────────
-function VCard({v,sel,onClick}) {
-  const last=v.history[v.history.length-1];
-  return <div onClick={onClick} style={{
-    padding:"9px 11px",borderRadius:11,cursor:"pointer",marginBottom:7,
-    background:sel?"rgba(249,115,22,0.14)":"rgba(255,255,255,0.04)",
-    border:`1px solid ${sel?"rgba(249,115,22,0.45)":"rgba(255,255,255,0.07)"}`,transition:"all .2s"
-  }}>
-    <div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}>
-      <span style={{fontWeight:700,fontSize:12.5,color:"#f1f5f9"}}>{v.brand} {v.model}</span>
-      {last&&<span style={{fontSize:13}}>{getSev(last.reply)}</span>}
-    </div>
-    <div style={{fontSize:10.5,color:"rgba(255,255,255,0.42)",marginTop:2}}>{v.year}{v.plate?` • ${v.plate}`:""}</div>
-    <div style={{fontSize:10,color:"rgba(255,255,255,0.28)",marginTop:3}}>
-      {v.history.length} entrée{v.history.length!==1?"s":""}
-      {last?` • ${fmt(last.date)}`:""}
-    </div>
-  </div>;
-}
-
-// ── HISTORY CARD ─────────────────────────────────────────────────────────────
-function HCard({entry,onStatus}) {
-  const [open,setOpen]=useState(false);
-  const sev=getSev(entry.reply);
-  const stc=STC[entry.status]||"#94a3b8";
-  return <div style={{borderRadius:10,background:"rgba(255,255,255,0.035)",border:"1px solid rgba(255,255,255,0.07)",marginBottom:8,overflow:"hidden"}}>
-    <div onClick={()=>setOpen(!open)} style={{padding:"10px 12px",cursor:"pointer",display:"flex",justifyContent:"space-between",alignItems:"center",gap:8}}>
-      <div style={{flex:1,minWidth:0}}>
-        <div style={{fontSize:11,color:"rgba(255,255,255,0.42)",marginBottom:2}}>{fmt(entry.date)}{entry.hasImage?" 📷":""}</div>
-        <div style={{fontSize:12.5,color:"#f1f5f9",fontWeight:600,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{entry.query}</div>
+// ── HOME SCREEN ──
+function HomeScreen({vehicles,onNewVehicle,onSelectVehicle,onQuickDiag}){
+  const stats={total:vehicles.length,resolved:vehicles.reduce((a,v)=>a+v.history.filter(e=>e.status==="done").length,0),pending:vehicles.reduce((a,v)=>a+v.history.filter(e=>e.status==="pending").length,0)};
+  return(
+    <div style={{height:"100%",overflowY:"auto",background:"linear-gradient(160deg,#0a0f1e 0%,#111827 100%)"}}>
+      {/* HERO */}
+      <div style={{padding:"28px 20px 24px",background:"linear-gradient(135deg,rgba(249,115,22,.15),rgba(220,38,38,.1))",borderBottom:"1px solid rgba(249,115,22,.15)"}}>
+        <div style={{display:"flex",alignItems:"center",gap:14,marginBottom:20}}>
+          <div style={{width:56,height:56,borderRadius:16,background:"linear-gradient(135deg,#f97316,#dc2626)",display:"flex",alignItems:"center",justifyContent:"center",fontSize:28,boxShadow:"0 8px 24px rgba(249,115,22,.4)",flexShrink:0}}>🚗</div>
+          <div>
+            <div style={{fontFamily:"'Rajdhani',sans-serif",fontSize:26,fontWeight:700,color:"#fff",letterSpacing:1,lineHeight:1}}>AutoDiag Pro</div>
+            <div style={{fontSize:11,color:"#f97316",marginTop:3,display:"flex",alignItems:"center",gap:5}}>
+              <span style={{width:6,height:6,borderRadius:"50%",background:"#22c55e",display:"inline-block",animation:"blink 2s infinite"}}/>
+              Expert IA • Diagnostic en temps réel
+            </div>
+          </div>
+        </div>
+        {/* Stats */}
+        <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:10}}>
+          {[["🚘","Véhicules",stats.total],["✅","Résolus",stats.resolved],["⏳","En attente",stats.pending]].map(([ic,lb,vl])=>(
+            <div key={lb} style={{background:"rgba(255,255,255,.06)",borderRadius:12,padding:"12px 8px",textAlign:"center",border:"1px solid rgba(255,255,255,.08)"}}>
+              <div style={{fontSize:20}}>{ic}</div>
+              <div style={{fontSize:22,fontWeight:700,color:"#f97316",lineHeight:1.2}}>{vl}</div>
+              <div style={{fontSize:10,color:"rgba(255,255,255,.45)",marginTop:2}}>{lb}</div>
+            </div>
+          ))}
+        </div>
       </div>
-      <div style={{display:"flex",alignItems:"center",gap:6,flexShrink:0}}>
-        <span style={{fontSize:13}}>{sev}</span>
-        <select value={entry.status}
-          onChange={e=>{e.stopPropagation();onStatus(entry.id,e.target.value);}}
-          onClick={e=>e.stopPropagation()}
-          style={{background:"rgba(0,0,0,0.45)",border:`1px solid ${stc}44`,color:stc,borderRadius:6,fontSize:10,padding:"2px 5px",fontFamily:"inherit",cursor:"pointer"}}>
-          {Object.entries(SL).map(([k,l])=><option key={k} value={k}>{l}</option>)}
-        </select>
-        <span style={{fontSize:9,color:"rgba(255,255,255,0.3)"}}>{open?"▲":"▼"}</span>
+
+      <div style={{padding:"20px 16px"}}>
+        {/* Quick diag */}
+        <div style={{marginBottom:24}}>
+          <div style={{fontSize:12,color:"rgba(255,255,255,.4)",letterSpacing:1,textTransform:"uppercase",marginBottom:12,fontWeight:600}}>Diagnostic rapide</div>
+          <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8,marginBottom:10}}>
+            {[["📷","Photo tableau de bord","photo"],["🔢","Entrer un code OBD","code"],["🔊","Décrire un symptôme","symptom"],["📋","Voir mes dossiers","dossier"]].map(([ic,lb,ac])=>(
+              <button key={ac} onClick={()=>onQuickDiag(ac)} style={{padding:"14px 10px",borderRadius:14,border:"1px solid rgba(249,115,22,.2)",background:"rgba(249,115,22,.06)",display:"flex",flexDirection:"column",alignItems:"center",gap:6,cursor:"pointer",transition:"all .2s",active:{background:"rgba(249,115,22,.2)"}}}>
+                <span style={{fontSize:24}}>{ic}</span>
+                <span style={{fontSize:11.5,color:"rgba(255,255,255,.8)",fontWeight:600,textAlign:"center",lineHeight:1.3}}>{lb}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Vehicles */}
+        <div style={{marginBottom:16}}>
+          <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:12}}>
+            <div style={{fontSize:12,color:"rgba(255,255,255,.4)",letterSpacing:1,textTransform:"uppercase",fontWeight:600}}>Mes véhicules</div>
+            <button onClick={onNewVehicle} style={{padding:"5px 12px",borderRadius:20,border:"1px solid rgba(249,115,22,.4)",background:"rgba(249,115,22,.1)",color:"#f97316",fontSize:11,fontWeight:700,cursor:"pointer"}}>+ Ajouter</button>
+          </div>
+          {vehicles.length===0?(
+            <div onClick={onNewVehicle} style={{padding:"24px",borderRadius:16,border:"2px dashed rgba(249,115,22,.25)",textAlign:"center",cursor:"pointer",background:"rgba(249,115,22,.03)"}}>
+              <div style={{fontSize:36,marginBottom:8}}>🚘</div>
+              <div style={{fontSize:14,color:"rgba(255,255,255,.5)",fontWeight:600}}>Aucun véhicule</div>
+              <div style={{fontSize:12,color:"rgba(255,255,255,.3)",marginTop:4}}>Tapez pour créer votre premier dossier</div>
+            </div>
+          ):(
+            <div style={{display:"flex",flexDirection:"column",gap:10}}>
+              {vehicles.map(v=>{
+                const last=v.history[v.history.length-1];
+                const sev=last?gsv(last.reply):null;
+                const sevC=sev?SC[sev]:"#94a3b8";
+                const done=v.history.filter(e=>e.status==="done").length;
+                const pending=v.history.filter(e=>e.status==="pending").length;
+                return(
+                  <div key={v.id} onClick={()=>onSelectVehicle(v.id)} style={{padding:"14px 16px",borderRadius:16,background:"rgba(255,255,255,.05)",border:"1px solid rgba(255,255,255,.09)",cursor:"pointer",display:"flex",alignItems:"center",gap:12}}>
+                    <div style={{width:44,height:44,borderRadius:12,background:`linear-gradient(135deg,${sevC}33,${sevC}11)`,border:`1px solid ${sevC}44`,display:"flex",alignItems:"center",justifyContent:"center",fontSize:22,flexShrink:0}}>🚗</div>
+                    <div style={{flex:1,minWidth:0}}>
+                      <div style={{fontWeight:700,fontSize:14,color:"#f1f5f9"}}>{v.brand} {v.model}</div>
+                      <div style={{fontSize:11,color:"rgba(255,255,255,.4)",marginTop:2}}>{v.year}{v.plate?` • ${v.plate}`:""}</div>
+                      <div style={{display:"flex",gap:8,marginTop:5}}>
+                        {done>0&&<span style={{fontSize:10,color:"#22c55e",background:"rgba(34,197,94,.1)",padding:"2px 7px",borderRadius:10}}>✓ {done} résolu</span>}
+                        {pending>0&&<span style={{fontSize:10,color:"#f97316",background:"rgba(249,115,22,.1)",padding:"2px 7px",borderRadius:10}}>⏳ {pending} en attente</span>}
+                        {v.history.length===0&&<span style={{fontSize:10,color:"rgba(255,255,255,.3)"}}>Aucun diagnostic</span>}
+                      </div>
+                    </div>
+                    <div style={{color:"rgba(255,255,255,.3)",fontSize:18}}>›</div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
+        {/* Tips */}
+        <div style={{padding:"14px 16px",borderRadius:16,background:"rgba(96,165,250,.06)",border:"1px solid rgba(96,165,250,.15)",marginBottom:16}}>
+          <div style={{fontSize:12,fontWeight:700,color:"#60a5fa",marginBottom:6}}>💡 Le saviez-vous ?</div>
+          <div style={{fontSize:12,color:"rgba(255,255,255,.5)",lineHeight:1.6}}>Photographiez votre tableau de bord quand un voyant s'allume — AutoDiag Pro identifie instantanément le problème.</div>
+        </div>
       </div>
     </div>
-    {open&&<div style={{padding:"10px 12px 12px",borderTop:"1px solid rgba(255,255,255,0.05)",fontSize:12,color:"rgba(255,255,255,0.68)",lineHeight:1.7,whiteSpace:"pre-wrap"}}>{entry.reply}</div>}
-  </div>;
+  );
 }
 
-// ── MAIN APP ─────────────────────────────────────────────────────────────────
-function App() {
-  const [vehicles,setVehicles]=useState(load);
-  const [activeId,setActiveId]=useState(null);
-  const [view,setView]=useState("chat");
+// ── CHAT SCREEN ──
+function ChatScreen({vehicle,onBack,onSaveDiag,initialMode}){
   const [messages,setMessages]=useState([]);
   const [input,setInput]=useState("");
   const [loading,setLoading]=useState(false);
   const [pendingImg,setPendingImg]=useState(null);
-  const [apiHist,setApiHist]=useState([]);
-  const [form,setForm]=useState({brand:"",model:"",year:"",plate:"",km:"",fuel:""});
+  const [hist,setHist]=useState([]);
   const bottomRef=useRef(null);
   const inputRef=useRef(null);
   const fileRef=useRef(null);
 
-  const av=vehicles.find(v=>v.id===activeId);
-
   useEffect(()=>{
-    if(av){
-      setMessages([{role:"assistant",content:`🚗 Dossier **${av.brand} ${av.model} (${av.year})** chargé.\n${[av.plate&&`Immat: ${av.plate}`,av.km&&`${av.km} km`,av.fuel].filter(Boolean).join(" • ")}\n\nEnvoyez un code OBD, décrivez un symptôme, ou 📷 joignez une photo.`}]);
-      setApiHist([]); setPendingImg(null);
-    }
-  },[activeId]);
+    const welcome=vehicle
+      ?`🚗 **${vehicle.brand} ${vehicle.model} (${vehicle.year})** — dossier chargé.\n\nComment puis-je vous aider ? Entrez un code OBD, décrivez un symptôme ou envoyez une photo 📷`
+      :`👋 Bonjour ! Je suis AutoDiag Pro.\n\nEntrez un **code OBD** (ex: P0300), décrivez un **symptôme**, ou joignez une **📷 photo** du tableau de bord.`;
+    setMessages([{role:"assistant",content:welcome}]);
+    if(initialMode==="photo") setTimeout(()=>fileRef.current?.click(),400);
+  },[]);
 
-  useEffect(()=>{bottomRef.current?.scrollIntoView({behavior:"smooth"});},[messages,loading]);
-  useEffect(()=>{save(vehicles);},[vehicles]);
-
-  const addVehicle=()=>{
-    if(!form.brand||!form.model) return;
-    const v={id:uid(),...form,history:[],createdAt:new Date().toISOString()};
-    setVehicles(p=>[...p,v]); setActiveId(v.id);
-    setForm({brand:"",model:"",year:"",plate:"",km:"",fuel:""}); setView("chat");
-  };
+  useEffect(()=>{bottomRef.current?.scrollIntoView({behavior:"smooth"})},[messages,loading]);
 
   const handleImg=async(e)=>{
-    const file=e.target.files?.[0]; if(!file) return;
-    const data=await b64(file);
-    const preview=URL.createObjectURL(file);
-    setPendingImg({base64:data,preview,mimeType:file.type||"image/jpeg"});
+    const f=e.target.files?.[0];if(!f)return;
+    const data=await b64(f);
+    setPendingImg({base64:data,preview:URL.createObjectURL(f),mimeType:f.type||"image/jpeg"});
     e.target.value="";
   };
 
-  const send=async(textOverride)=>{
-    const text=textOverride||input.trim();
-    if((!text&&!pendingImg)||loading) return;
+  const send=async(txt)=>{
+    const text=txt||input.trim();
+    if((!text&&!pendingImg)||loading)return;
     setInput("");
     const display=text||"📷 Analyse de l'image...";
-    setMessages(p=>[...p,{role:"user",content:display,imagePreview:pendingImg?.preview}]);
-    let apiContent=pendingImg?[
+    setMessages(p=>[...p,{role:"user",content:display,imgPrev:pendingImg?.preview}]);
+    const apiContent=pendingImg?[
       {type:"image",source:{type:"base64",media_type:pendingImg.mimeType,data:pendingImg.base64}},
-      {type:"text",text:text||"Analyse cette image et fais un diagnostic complet."}
+      {type:"text",text:text||"Analyse cette image, fais un diagnostic complet."}
     ]:text;
-    const sys=av?`${SYSTEM_PROMPT}\n\nVÉHICULE : ${av.brand} ${av.model} ${av.year}${av.km?`, ${av.km} km`:""}${av.fuel?`, ${av.fuel}`:""}`:SYSTEM_PROMPT;
-    const newH=[...apiHist,{role:"user",content:apiContent}];
-    const ci=pendingImg; const ct=display;
-    setPendingImg(null); setLoading(true);
-    try {
-      const res=await fetch("https://api.anthropic.com/v1/messages",{
-        method:"POST",headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:1000,system:sys,messages:newH})
-      });
+    const sys=vehicle?`${SYS}\n\nVÉHICULE: ${vehicle.brand} ${vehicle.model} ${vehicle.year}${vehicle.km?`, ${vehicle.km} km`:""}${vehicle.fuel?`, ${vehicle.fuel}`:""}`:SYS;
+    const nh=[...hist,{role:"user",content:apiContent}];
+    const ci=pendingImg,ct=display;
+    setPendingImg(null);setLoading(true);
+    try{
+      const res=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:1000,system:sys,messages:nh})});
       const data=await res.json();
       const reply=data.content?.map(b=>b.text||"").join("\n")||"Désolé, impossible d'analyser.";
       setMessages(p=>[...p,{role:"assistant",content:reply}]);
-      const h2=[...newH,{role:"assistant",content:reply}]; setApiHist(h2);
-      if(activeId) setVehicles(p=>p.map(v=>v.id===activeId?{...v,history:[...v.history,{id:uid(),date:new Date().toISOString(),query:ct,reply,status:"pending",hasImage:!!ci}]}:v));
-    } catch {
-      setMessages(p=>[...p,{role:"assistant",content:"⚠️ Erreur de connexion. Réessayez."}]);
+      setHist([...nh,{role:"assistant",content:reply}]);
+      if(onSaveDiag) onSaveDiag({query:ct,reply,hasImage:!!ci});
+    }catch{
+      setMessages(p=>[...p,{role:"assistant",content:"⚠️ Erreur de connexion. Vérifiez votre internet et réessayez."}]);
     }
-    setLoading(false); inputRef.current?.focus();
+    setLoading(false);inputRef.current?.focus();
   };
 
-  const updStatus=(vid,eid,status)=>setVehicles(p=>p.map(v=>v.id===vid?{...v,history:v.history.map(e=>e.id===eid?{...e,status}:e)}:v));
-  const delVehicle=(id)=>{
-    if(!window.confirm("Supprimer ce véhicule ?")) return;
-    setVehicles(p=>p.filter(v=>v.id!==id));
-    if(activeId===id){setActiveId(null);setMessages([]);setApiHist([]);}
-  };
+  const SHORTCUTS=["P0300","P0171","P0420","Voyant moteur","Fumée","Vibrations","Surchauffe"];
 
-  const inputStyle={
-    width:"100%",padding:"8px 11px",borderRadius:9,
-    background:"rgba(255,255,255,0.06)",border:"1px solid rgba(255,255,255,0.1)",
-    color:"#f1f5f9",fontSize:13,fontFamily:"'DM Sans',system-ui,sans-serif"
-  };
-
-  return <div style={{height:"100%",display:"flex",flexDirection:"column",background:"linear-gradient(160deg,#0b1120 0%,#111827 60%,#0b1120 100%)",color:"#f1f5f9",overflow:"hidden"}}>
-    <style>{`
-      @keyframes blink{0%,100%{opacity:.3;transform:scale(.8)}50%{opacity:1;transform:scale(1.2)}}
-      @keyframes fadeIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
-      *{box-sizing:border-box} textarea:focus,input:focus,select:focus{outline:none} textarea,input{resize:none}
-    `}</style>
-
-    {/* TOP BAR */}
-    <div style={{display:"flex",alignItems:"center",gap:10,padding:"10px 14px",background:"rgba(0,0,0,0.4)",borderBottom:"1px solid rgba(249,115,22,0.18)",backdropFilter:"blur(12px)",flexShrink:0}}>
-      <div style={{width:38,height:38,borderRadius:10,flexShrink:0,background:"linear-gradient(135deg,#f97316,#dc2626)",display:"flex",alignItems:"center",justifyContent:"center",fontSize:20,boxShadow:"0 4px 14px rgba(249,115,22,.4)"}}>🚗</div>
-      <div style={{flex:1}}>
-        <div style={{fontFamily:"'Rajdhani',sans-serif",fontWeight:700,fontSize:18,letterSpacing:1}}>AutoDiag Pro</div>
-        <div style={{fontSize:10,color:"#f97316"}}>
-          <span style={{display:"inline-block",width:5,height:5,borderRadius:"50%",background:"#22c55e",marginRight:4,verticalAlign:"middle"}}/>
-          IA • OBD • Vision • Dossiers
+  return(
+    <div style={{height:"100%",display:"flex",flexDirection:"column",background:"linear-gradient(160deg,#0a0f1e,#111827)"}}>
+      {/* Header */}
+      <div style={{padding:"12px 16px",background:"rgba(0,0,0,.4)",borderBottom:"1px solid rgba(249,115,22,.15)",display:"flex",alignItems:"center",gap:12,flexShrink:0,backdropFilter:"blur(12px)"}}>
+        <button onClick={onBack} style={{width:36,height:36,borderRadius:10,border:"none",background:"rgba(255,255,255,.07)",color:"#f1f5f9",fontSize:18,cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}>‹</button>
+        <div style={{width:36,height:36,borderRadius:10,background:"linear-gradient(135deg,#f97316,#dc2626)",display:"flex",alignItems:"center",justifyContent:"center",fontSize:18,flexShrink:0}}>🔧</div>
+        <div style={{flex:1,minWidth:0}}>
+          <div style={{fontWeight:700,fontSize:14,color:"#f1f5f9",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>
+            {vehicle?`${vehicle.brand} ${vehicle.model}`:"Diagnostic IA"}
+          </div>
+          <div style={{fontSize:10,color:"#f97316",display:"flex",alignItems:"center",gap:4}}>
+            <span style={{width:5,height:5,borderRadius:"50%",background:"#22c55e",display:"inline-block"}}/>
+            En ligne • Prêt
+          </div>
         </div>
       </div>
-      <div style={{display:"flex",gap:4}}>
-        {[["chat","💬"],["dossier","📁"]].map(([v,i])=>(
-          <button key={v} onClick={()=>setView(v)} style={{padding:"5px 10px",borderRadius:8,border:"none",fontSize:11,background:view===v?"rgba(249,115,22,0.22)":"rgba(255,255,255,0.05)",color:view===v?"#f97316":"rgba(255,255,255,0.45)",cursor:"pointer",fontFamily:"inherit",fontWeight:view===v?700:400,transition:"all .2s"}}>
-            {i} {v==="chat"?"Chat":"Dossiers"}
+
+      {/* Shortcuts */}
+      <div style={{padding:"8px 14px 6px",display:"flex",gap:6,overflowX:"auto",flexShrink:0,WebkitOverflowScrolling:"touch"}}>
+        {SHORTCUTS.map(s=>(
+          <button key={s} onClick={()=>send(s)} disabled={loading} style={{padding:"5px 12px",borderRadius:20,border:"1px solid rgba(249,115,22,.25)",background:"rgba(249,115,22,.07)",color:"#fb923c",fontSize:11,fontWeight:600,cursor:"pointer",whiteSpace:"nowrap",flexShrink:0}}>
+            {s}
           </button>
         ))}
       </div>
-    </div>
 
-    {/* BODY */}
-    <div style={{flex:1,display:"flex",overflow:"hidden"}}>
-
-      {/* SIDEBAR */}
-      <div style={{width:190,flexShrink:0,borderRight:"1px solid rgba(255,255,255,0.06)",background:"rgba(0,0,0,0.22)",display:"flex",flexDirection:"column",overflow:"hidden"}}>
-        <div style={{padding:"10px 9px 7px",borderBottom:"1px solid rgba(255,255,255,0.05)"}}>
-          <div style={{fontSize:10,color:"rgba(255,255,255,0.35)",marginBottom:6,letterSpacing:.7,textTransform:"uppercase"}}>Véhicules ({vehicles.length})</div>
-          <button onClick={()=>setView("add")} style={{width:"100%",padding:"7px",borderRadius:8,border:"1px dashed rgba(249,115,22,0.38)",background:"rgba(249,115,22,0.06)",color:"#f97316",fontSize:11,cursor:"pointer",fontFamily:"inherit",fontWeight:700}}>
-            + Nouveau véhicule
-          </button>
-        </div>
-        <div style={{flex:1,overflowY:"auto",padding:"8px"}}>
-          {vehicles.length===0&&<div style={{fontSize:11,color:"rgba(255,255,255,0.22)",textAlign:"center",padding:"18px 0"}}>Aucun véhicule.</div>}
-          {vehicles.map(v=><VCard key={v.id} v={v} sel={activeId===v.id} onClick={()=>{setActiveId(v.id);setView("chat");}}/>)}
-        </div>
+      {/* Messages */}
+      <div style={{flex:1,overflowY:"auto",padding:"10px 14px",WebkitOverflowScrolling:"touch"}}>
+        {messages.map((m,i)=>(
+          <div key={i} style={{display:"flex",justifyContent:m.role==="user"?"flex-end":"flex-start",marginBottom:14,animation:"fadeUp .3s ease-out"}}>
+            {m.role==="assistant"&&<div style={{width:32,height:32,borderRadius:"50%",background:"linear-gradient(135deg,#f97316,#dc2626)",display:"flex",alignItems:"center",justifyContent:"center",fontSize:15,marginRight:8,flexShrink:0,marginTop:2,boxShadow:"0 2px 8px rgba(249,115,22,.3)"}}>🔧</div>}
+            <div style={{maxWidth:"83%"}}>
+              {m.imgPrev&&<img src={m.imgPrev} alt="" style={{maxWidth:160,maxHeight:120,borderRadius:10,objectFit:"cover",display:"block",marginBottom:6,border:"1px solid rgba(255,255,255,.1)"}}/>}
+              <div style={{padding:"10px 14px",borderRadius:m.role==="user"?"16px 16px 4px 16px":"4px 16px 16px 16px",background:m.role==="user"?"linear-gradient(135deg,#f97316,#dc2626)":"rgba(255,255,255,.06)",border:m.role==="user"?"none":"1px solid rgba(255,255,255,.09)",color:"#f1f5f9",fontSize:13,lineHeight:1.7,whiteSpace:"pre-wrap",boxShadow:m.role==="user"?"0 4px 16px rgba(249,115,22,.3)":"none"}}>
+                {m.content}
+              </div>
+            </div>
+          </div>
+        ))}
+        {loading&&(
+          <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:14}}>
+            <div style={{width:32,height:32,borderRadius:"50%",background:"linear-gradient(135deg,#f97316,#dc2626)",display:"flex",alignItems:"center",justifyContent:"center",fontSize:15}}>🔧</div>
+            <div style={{padding:"10px 16px",borderRadius:"4px 16px 16px 16px",background:"rgba(255,255,255,.06)",border:"1px solid rgba(255,255,255,.09)"}}><Dots/></div>
+          </div>
+        )}
+        <div ref={bottomRef}/>
       </div>
 
-      {/* MAIN PANEL */}
-      <div style={{flex:1,display:"flex",flexDirection:"column",overflow:"hidden"}}>
+      {/* Image preview */}
+      {pendingImg&&(
+        <div style={{margin:"0 14px 8px",padding:"8px 12px",borderRadius:12,background:"rgba(96,165,250,.09)",border:"1px solid rgba(96,165,250,.2)",display:"flex",alignItems:"center",gap:10}}>
+          <img src={pendingImg.preview} alt="" style={{width:44,height:44,borderRadius:8,objectFit:"cover"}}/>
+          <div style={{flex:1,fontSize:11,color:"#93c5fd",fontWeight:600}}>📷 Image prête à analyser</div>
+          <button onClick={()=>setPendingImg(null)} style={{background:"none",border:"none",color:"rgba(255,255,255,.4)",cursor:"pointer",fontSize:18,padding:0}}>✕</button>
+        </div>
+      )}
 
-        {/* ADD VEHICLE */}
-        {view==="add"&&<div style={{flex:1,overflowY:"auto",padding:18}}>
-          <div style={{maxWidth:380,margin:"0 auto"}}>
-            <div style={{fontFamily:"'Rajdhani',sans-serif",fontSize:20,fontWeight:700,marginBottom:3}}>🚘 Nouveau dossier</div>
-            <div style={{fontSize:12,color:"rgba(255,255,255,0.38)",marginBottom:18}}>Créez un dossier pour suivre l'historique complet.</div>
-            {[["brand","Marque *","ex: Renault"],["model","Modèle *","ex: Clio"],["year","Année","ex: 2020"],["plate","Immatriculation","ex: AB-123-CD"],["km","Kilométrage","ex: 45000"]].map(([k,l,p])=>(
-              <div key={k} style={{marginBottom:11}}>
-                <div style={{fontSize:11,color:"rgba(255,255,255,0.45)",marginBottom:3}}>{l}</div>
-                <input value={form[k]} onChange={e=>setForm(f=>({...f,[k]:e.target.value}))} placeholder={p} style={inputStyle}/>
-              </div>
-            ))}
-            <div style={{marginBottom:16}}>
-              <div style={{fontSize:11,color:"rgba(255,255,255,0.45)",marginBottom:3}}>Carburant</div>
-              <select value={form.fuel} onChange={e=>setForm(f=>({...f,fuel:e.target.value}))} style={{...inputStyle,color:form.fuel?"#f1f5f9":"rgba(255,255,255,0.3)"}}>
-                <option value="">Sélectionnez...</option>
-                {["Essence","Diesel","Hybride","Électrique","GPL"].map(f=><option key={f}>{f}</option>)}
-              </select>
-            </div>
-            <div style={{display:"flex",gap:8}}>
-              <button onClick={addVehicle} disabled={!form.brand||!form.model} style={{flex:1,padding:"10px",borderRadius:10,border:"none",background:form.brand&&form.model?"linear-gradient(135deg,#f97316,#dc2626)":"rgba(255,255,255,0.08)",color:form.brand&&form.model?"#fff":"rgba(255,255,255,0.28)",fontSize:13,fontWeight:700,cursor:form.brand&&form.model?"pointer":"not-allowed",fontFamily:"inherit"}}>
-                Créer le dossier
-              </button>
-              <button onClick={()=>setView("chat")} style={{padding:"10px 13px",borderRadius:10,border:"1px solid rgba(255,255,255,0.1)",background:"transparent",color:"rgba(255,255,255,0.45)",fontSize:13,cursor:"pointer",fontFamily:"inherit"}}>Annuler</button>
+      {/* Input */}
+      <div style={{padding:"8px 14px 16px",borderTop:"1px solid rgba(255,255,255,.07)",background:"rgba(0,0,0,.3)",backdropFilter:"blur(10px)",flexShrink:0}}>
+        <div style={{display:"flex",gap:8,alignItems:"flex-end",background:"rgba(255,255,255,.06)",border:"1px solid rgba(249,115,22,.2)",borderRadius:16,padding:"8px 10px"}}>
+          <button onClick={()=>fileRef.current?.click()} style={{width:36,height:36,borderRadius:10,border:"none",background:pendingImg?"rgba(96,165,250,.3)":"rgba(96,165,250,.12)",color:"#60a5fa",fontSize:18,cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}>📷</button>
+          <input ref={fileRef} type="file" accept="image/*" onChange={handleImg} style={{display:"none"}}/>
+          <textarea ref={inputRef} value={input} onChange={e=>setInput(e.target.value)}
+            onKeyDown={e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send()}}}
+            placeholder="Code OBD, symptôme ou photo…" rows={1}
+            style={{flex:1,background:"transparent",border:"none",color:"#f1f5f9",fontSize:14,lineHeight:1.5,maxHeight:80,overflowY:"auto"}}
+            onInput={e=>{e.target.style.height="auto";e.target.style.height=Math.min(e.target.scrollHeight,80)+"px"}}
+          />
+          <button onClick={()=>send()} disabled={(!input.trim()&&!pendingImg)||loading}
+            style={{width:36,height:36,borderRadius:10,border:"none",background:(input.trim()||pendingImg)&&!loading?"linear-gradient(135deg,#f97316,#dc2626)":"rgba(255,255,255,.08)",color:(input.trim()||pendingImg)&&!loading?"#fff":"rgba(255,255,255,.2)",fontSize:16,cursor:(input.trim()||pendingImg)&&!loading?"pointer":"not-allowed",display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0,boxShadow:(input.trim()||pendingImg)&&!loading?"0 4px 14px rgba(249,115,22,.4)":"none",transition:"all .2s"}}>↑</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── ADD VEHICLE ──
+function AddVehicle({onSave,onBack}){
+  const [form,setForm]=useState({brand:"",model:"",year:"",plate:"",km:"",fuel:""});
+  const ok=form.brand&&form.model;
+  const F=({k,l,p,type="text"})=>(
+    <div style={{marginBottom:14}}>
+      <div style={{fontSize:12,color:"rgba(255,255,255,.5)",marginBottom:5,fontWeight:600}}>{l}</div>
+      <input value={form[k]} onChange={e=>setForm(f=>({...f,[k]:e.target.value}))} placeholder={p} type={type}
+        style={{width:"100%",padding:"12px 14px",borderRadius:12,background:"rgba(255,255,255,.07)",border:"1px solid rgba(255,255,255,.1)",color:"#f1f5f9",fontSize:14}}/>
+    </div>
+  );
+  return(
+    <div style={{height:"100%",display:"flex",flexDirection:"column",background:"linear-gradient(160deg,#0a0f1e,#111827)"}}>
+      <div style={{padding:"12px 16px",background:"rgba(0,0,0,.4)",borderBottom:"1px solid rgba(249,115,22,.15)",display:"flex",alignItems:"center",gap:12,flexShrink:0}}>
+        <button onClick={onBack} style={{width:36,height:36,borderRadius:10,border:"none",background:"rgba(255,255,255,.07)",color:"#f1f5f9",fontSize:18,cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center"}}>‹</button>
+        <div style={{fontFamily:"'Rajdhani',sans-serif",fontSize:20,fontWeight:700,color:"#f1f5f9"}}>🚘 Nouveau dossier</div>
+      </div>
+      <div style={{flex:1,overflowY:"auto",padding:"24px 20px"}}>
+        <div style={{fontSize:13,color:"rgba(255,255,255,.4)",marginBottom:24,lineHeight:1.6}}>
+          Créez un dossier pour garder l'historique complet de votre véhicule et suivre toutes les réparations.
+        </div>
+        <F k="brand" l="Marque *" p="ex: Renault, Peugeot, Toyota…"/>
+        <F k="model" l="Modèle *" p="ex: Clio, 308, Corolla…"/>
+        <F k="year" l="Année" p="ex: 2019" type="number"/>
+        <F k="plate" l="Immatriculation" p="ex: AB-123-CD"/>
+        <F k="km" l="Kilométrage actuel" p="ex: 87000" type="number"/>
+        <div style={{marginBottom:20}}>
+          <div style={{fontSize:12,color:"rgba(255,255,255,.5)",marginBottom:5,fontWeight:600}}>Carburant</div>
+          <select value={form.fuel} onChange={e=>setForm(f=>({...f,fuel:e.target.value}))}
+            style={{width:"100%",padding:"12px 14px",borderRadius:12,background:"rgba(255,255,255,.07)",border:"1px solid rgba(255,255,255,.1)",color:form.fuel?"#f1f5f9":"rgba(255,255,255,.3)",fontSize:14}}>
+            <option value="">Sélectionnez…</option>
+            {["Essence","Diesel","Hybride","Électrique","GPL"].map(f=><option key={f} style={{background:"#1a1a2e"}}>{f}</option>)}
+          </select>
+        </div>
+        <button onClick={()=>ok&&onSave(form)} disabled={!ok}
+          style={{width:"100%",padding:"14px",borderRadius:14,border:"none",background:ok?"linear-gradient(135deg,#f97316,#dc2626)":"rgba(255,255,255,.08)",color:ok?"#fff":"rgba(255,255,255,.3)",fontSize:15,fontWeight:700,cursor:ok?"pointer":"not-allowed",boxShadow:ok?"0 6px 20px rgba(249,115,22,.4)":"none",transition:"all .2s"}}>
+          Créer le dossier
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// ── DOSSIER SCREEN ──
+function DossierScreen({vehicle,onBack,onChat,onDelete,onStatusChange}){
+  const [openId,setOpenId]=useState(null);
+  const sev=vehicle.history.length>0?gsv(vehicle.history[vehicle.history.length-1].reply):null;
+  const sevC=sev?SC[sev]:"#94a3b8";
+  const counts={done:0,inprogress:0,pending:0,monitoring:0};
+  vehicle.history.forEach(e=>counts[e.status]=(counts[e.status]||0)+1);
+  return(
+    <div style={{height:"100%",display:"flex",flexDirection:"column",background:"linear-gradient(160deg,#0a0f1e,#111827)"}}>
+      <div style={{padding:"12px 16px",background:"rgba(0,0,0,.4)",borderBottom:"1px solid rgba(249,115,22,.15)",display:"flex",alignItems:"center",gap:12,flexShrink:0}}>
+        <button onClick={onBack} style={{width:36,height:36,borderRadius:10,border:"none",background:"rgba(255,255,255,.07)",color:"#f1f5f9",fontSize:18,cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center"}}>‹</button>
+        <div style={{flex:1}}>
+          <div style={{fontWeight:700,fontSize:15,color:"#f1f5f9"}}>{vehicle.brand} {vehicle.model}</div>
+          <div style={{fontSize:11,color:"rgba(255,255,255,.4)"}}>{vehicle.year}{vehicle.plate?` • ${vehicle.plate}`:""}</div>
+        </div>
+        <button onClick={onChat} style={{padding:"7px 14px",borderRadius:10,border:"none",background:"linear-gradient(135deg,#f97316,#dc2626)",color:"#fff",fontSize:12,fontWeight:700,cursor:"pointer"}}>+ Diagnostic</button>
+      </div>
+      <div style={{flex:1,overflowY:"auto",padding:"16px"}}>
+        {/* Vehicle card */}
+        <div style={{padding:"16px",borderRadius:16,background:`linear-gradient(135deg,${sevC}15,rgba(255,255,255,.04))`,border:`1px solid ${sevC}30`,marginBottom:20}}>
+          <div style={{display:"flex",gap:12,alignItems:"center",marginBottom:12}}>
+            <div style={{width:50,height:50,borderRadius:14,background:`${sevC}22`,border:`1px solid ${sevC}44`,display:"flex",alignItems:"center",justifyContent:"center",fontSize:26}}>🚗</div>
+            <div>
+              <div style={{fontFamily:"'Rajdhani',sans-serif",fontWeight:700,fontSize:18,color:"#f1f5f9"}}>{vehicle.brand} {vehicle.model}</div>
+              <div style={{fontSize:12,color:"rgba(255,255,255,.45)"}}>{[vehicle.year,vehicle.fuel,vehicle.km?vehicle.km+" km":""].filter(Boolean).join(" • ")}</div>
             </div>
           </div>
-        </div>}
-
-        {/* DOSSIER */}
-        {view==="dossier"&&<div style={{flex:1,overflowY:"auto",padding:14}}>
-          {!av?<div style={{textAlign:"center",padding:"50px 20px",color:"rgba(255,255,255,0.25)"}}>
-            <div style={{fontSize:42}}>📁</div>
-            <div style={{fontSize:13,marginTop:10}}>Sélectionnez un véhicule</div>
-          </div>:<>
-            <div style={{padding:"13px 15px",borderRadius:12,marginBottom:14,background:"rgba(249,115,22,0.07)",border:"1px solid rgba(249,115,22,0.22)"}}>
-              <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start"}}>
-                <div>
-                  <div style={{fontFamily:"'Rajdhani',sans-serif",fontWeight:700,fontSize:17}}>{av.brand} {av.model}</div>
-                  <div style={{fontSize:11.5,color:"rgba(255,255,255,0.45)",marginTop:2}}>{[av.year,av.plate,av.fuel,av.km?av.km+" km":""].filter(Boolean).join(" • ")}</div>
-                  <div style={{fontSize:10.5,color:"rgba(255,255,255,0.3)",marginTop:4}}>Créé le {fmt(av.createdAt)} • {av.history.length} entrée{av.history.length!==1?"s":""}</div>
-                </div>
-                <button onClick={()=>delVehicle(av.id)} style={{padding:"4px 10px",borderRadius:6,border:"1px solid rgba(239,68,68,0.28)",background:"rgba(239,68,68,0.07)",color:"#f87171",fontSize:11,cursor:"pointer",fontFamily:"inherit"}}>Supprimer</button>
-              </div>
-              {av.history.length>0&&(()=>{
-                const c={};
-                av.history.forEach(e=>c[e.status]=(c[e.status]||0)+1);
-                return <div style={{display:"flex",gap:6,marginTop:11,flexWrap:"wrap"}}>
-                  {c.done>0&&<Badge color="#22c55e">{c.done} Résolu</Badge>}
-                  {c.inprogress>0&&<Badge color="#f97316">{c.inprogress} En cours</Badge>}
-                  {c.pending>0&&<Badge color="#94a3b8">{c.pending} En attente</Badge>}
-                  {c.monitoring>0&&<Badge color="#60a5fa">{c.monitoring} Surveillance</Badge>}
-                </div>;
-              })()}
-            </div>
-            {av.history.length===0?<div style={{textAlign:"center",padding:"28px",color:"rgba(255,255,255,0.28)",fontSize:13}}>Aucun diagnostic.<br/>Commencez une session Chat !</div>
-            :[...av.history].reverse().map(e=><HCard key={e.id} entry={e} onStatus={(eid,st)=>updStatus(av.id,eid,st)}/>)}
-          </>}
-        </div>}
-
-        {/* CHAT */}
-        {view==="chat"&&<>
-          {!av&&<div style={{margin:"10px 14px 0",padding:"9px 13px",borderRadius:9,background:"rgba(249,115,22,0.07)",border:"1px solid rgba(249,115,22,0.18)",fontSize:12,color:"rgba(255,255,255,0.5)"}}>
-            💡 <strong style={{color:"#f97316"}}>Astuce :</strong> Associez un véhicule pour sauvegarder les diagnostics dans son dossier.
-          </div>}
-
-          {/* Shortcuts */}
-          <div style={{padding:"7px 14px 5px",display:"flex",gap:5,flexWrap:"wrap",flexShrink:0}}>
-            {["P0300","P0171","P0420","P0301","P0128","Voyant moteur","Fumée noire","Vibrations","Perte de puissance"].map(s=>(
-              <button key={s} onClick={()=>send(s)} disabled={loading} style={{padding:"3px 8px",borderRadius:20,border:"1px solid rgba(249,115,22,0.22)",background:"rgba(249,115,22,0.055)",color:"#fb923c",fontSize:10,cursor:"pointer",fontFamily:"inherit"}}>
-                {s}
-              </button>
-            ))}
+          <div style={{display:"flex",gap:6,flexWrap:"wrap"}}>
+            {counts.done>0&&<span style={{padding:"3px 10px",borderRadius:20,fontSize:11,background:"rgba(34,197,94,.15)",color:"#22c55e",border:"1px solid rgba(34,197,94,.3)",fontWeight:600}}>{counts.done} Résolu</span>}
+            {counts.inprogress>0&&<span style={{padding:"3px 10px",borderRadius:20,fontSize:11,background:"rgba(249,115,22,.15)",color:"#f97316",border:"1px solid rgba(249,115,22,.3)",fontWeight:600}}>{counts.inprogress} En cours</span>}
+            {counts.pending>0&&<span style={{padding:"3px 10px",borderRadius:20,fontSize:11,background:"rgba(148,163,184,.1)",color:"#94a3b8",border:"1px solid rgba(148,163,184,.2)",fontWeight:600}}>{counts.pending} En attente</span>}
+            {counts.monitoring>0&&<span style={{padding:"3px 10px",borderRadius:20,fontSize:11,background:"rgba(96,165,250,.15)",color:"#60a5fa",border:"1px solid rgba(96,165,250,.3)",fontWeight:600}}>{counts.monitoring} Surveillance</span>}
           </div>
+        </div>
 
-          {/* Messages */}
-          <div style={{flex:1,overflowY:"auto",padding:"8px 14px"}}>
-            {messages.length===0&&<div style={{textAlign:"center",padding:"40px 20px",color:"rgba(255,255,255,0.22)"}}>
-              <div style={{fontSize:44}}>🔧</div>
-              <div style={{marginTop:8,fontSize:13}}>{av?`Prêt pour ${av.brand} ${av.model}`:"Sélectionnez un véhicule ou posez votre question"}</div>
-            </div>}
-            {messages.map((msg,i)=>(
-              <div key={i} style={{display:"flex",justifyContent:msg.role==="user"?"flex-end":"flex-start",marginBottom:11,animation:"fadeIn .3s ease-out"}}>
-                {msg.role==="assistant"&&<div style={{width:31,height:31,borderRadius:"50%",flexShrink:0,background:"linear-gradient(135deg,#f97316,#dc2626)",display:"flex",alignItems:"center",justifyContent:"center",fontSize:14,marginRight:7,marginTop:2,boxShadow:"0 2px 8px rgba(249,115,22,.3)"}}>🔧</div>}
-                <div style={{maxWidth:"80%"}}>
-                  {msg.imagePreview&&<div style={{marginBottom:5}}><img src={msg.imagePreview} alt="" style={{maxWidth:150,maxHeight:110,borderRadius:7,objectFit:"cover",border:"1px solid rgba(255,255,255,0.09)"}}/></div>}
-                  <div style={{padding:"9px 13px",borderRadius:msg.role==="user"?"14px 14px 4px 14px":"4px 14px 14px 14px",background:msg.role==="user"?"linear-gradient(135deg,#f97316,#dc2626)":"rgba(255,255,255,0.05)",border:msg.role==="user"?"none":"1px solid rgba(255,255,255,0.08)",color:"#f1f5f9",fontSize:12.5,lineHeight:1.68,whiteSpace:"pre-wrap",boxShadow:msg.role==="user"?"0 4px 14px rgba(249,115,22,.28)":"none"}}>
-                    {msg.content}
+        {/* History */}
+        <div style={{fontSize:12,color:"rgba(255,255,255,.4)",letterSpacing:1,textTransform:"uppercase",fontWeight:600,marginBottom:12}}>
+          Historique ({vehicle.history.length})
+        </div>
+        {vehicle.history.length===0?(
+          <div style={{padding:"30px",borderRadius:16,border:"2px dashed rgba(255,255,255,.08)",textAlign:"center"}}>
+            <div style={{fontSize:32,marginBottom:8}}>🔍</div>
+            <div style={{fontSize:13,color:"rgba(255,255,255,.35)"}}>Aucun diagnostic enregistré</div>
+            <button onClick={onChat} style={{marginTop:14,padding:"8px 20px",borderRadius:20,border:"1px solid rgba(249,115,22,.4)",background:"rgba(249,115,22,.1)",color:"#f97316",fontSize:12,fontWeight:700,cursor:"pointer"}}>Commencer</button>
+          </div>
+        ):[...vehicle.history].reverse().map(e=>{
+          const sv=gsv(e.reply);
+          const sc=SC[sv]||"#f97316";
+          const stc={pending:"#94a3b8",inprogress:"#f97316",done:"#22c55e",monitoring:"#60a5fa"}[e.status]||"#94a3b8";
+          return(
+            <div key={e.id} style={{borderRadius:14,background:"rgba(255,255,255,.04)",border:"1px solid rgba(255,255,255,.08)",marginBottom:10,overflow:"hidden"}}>
+              <div onClick={()=>setOpenId(openId===e.id?null:e.id)} style={{padding:"12px 14px",cursor:"pointer"}}>
+                <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",gap:8}}>
+                  <div style={{flex:1,minWidth:0}}>
+                    <div style={{fontSize:11,color:"rgba(255,255,255,.4)",marginBottom:3}}>{fdt(e.date)}{e.hasImage?" 📷":""}</div>
+                    <div style={{fontSize:13,fontWeight:700,color:"#f1f5f9",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{e.query}</div>
+                  </div>
+                  <div style={{display:"flex",alignItems:"center",gap:6,flexShrink:0}}>
+                    <span style={{fontSize:16}}>{sv}</span>
+                    <select value={e.status} onChange={ev=>{ev.stopPropagation();onStatusChange(e.id,ev.target.value)}} onClick={ev=>ev.stopPropagation()}
+                      style={{background:"rgba(0,0,0,.5)",border:`1px solid ${stc}44`,color:stc,borderRadius:8,fontSize:10,padding:"3px 6px",cursor:"pointer"}}>
+                      {Object.entries(SL).map(([k,l])=><option key={k} value={k} style={{background:"#1a1a2e"}}>{l}</option>)}
+                    </select>
                   </div>
                 </div>
               </div>
-            ))}
-            {loading&&<div style={{display:"flex",alignItems:"center",gap:7,marginBottom:11}}>
-              <div style={{width:31,height:31,borderRadius:"50%",background:"linear-gradient(135deg,#f97316,#dc2626)",display:"flex",alignItems:"center",justifyContent:"center",fontSize:14}}>🔧</div>
-              <div style={{padding:"9px 13px",borderRadius:"4px 14px 14px 14px",background:"rgba(255,255,255,0.05)",border:"1px solid rgba(255,255,255,0.08)"}}><Dots/></div>
-            </div>}
-            <div ref={bottomRef}/>
-          </div>
-
-          {/* Image preview */}
-          {pendingImg&&<div style={{margin:"0 14px 7px",padding:"7px 11px",borderRadius:9,background:"rgba(96,165,250,0.09)",border:"1px solid rgba(96,165,250,0.22)",display:"flex",alignItems:"center",gap:9}}>
-            <img src={pendingImg.preview} alt="" style={{width:44,height:44,borderRadius:6,objectFit:"cover"}}/>
-            <div style={{flex:1,fontSize:11,color:"#93c5fd"}}>📷 Image prête — ajoutez un message ou envoyez directement</div>
-            <button onClick={()=>setPendingImg(null)} style={{background:"none",border:"none",color:"rgba(255,255,255,0.35)",cursor:"pointer",fontSize:15,padding:0}}>✕</button>
-          </div>}
-
-          {/* Input */}
-          <div style={{padding:"7px 14px 11px",borderTop:"1px solid rgba(255,255,255,0.06)",background:"rgba(0,0,0,0.28)",backdropFilter:"blur(10px)",flexShrink:0}}>
-            <div style={{display:"flex",gap:7,alignItems:"flex-end",background:"rgba(255,255,255,0.05)",border:"1px solid rgba(249,115,22,0.18)",borderRadius:13,padding:"7px 9px"}}>
-              <button onClick={()=>fileRef.current?.click()} title="Joindre une photo" style={{width:33,height:33,borderRadius:7,border:"none",background:pendingImg?"rgba(96,165,250,0.25)":"rgba(96,165,250,0.12)",color:"#60a5fa",fontSize:15,cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}>📷</button>
-              <input ref={fileRef} type="file" accept="image/*" onChange={handleImg} style={{display:"none"}}/>
-              <textarea ref={inputRef} value={input} onChange={e=>setInput(e.target.value)}
-                onKeyDown={e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send();}}}
-                placeholder="Code OBD, symptôme, ou joignez une photo…" rows={1}
-                style={{flex:1,background:"transparent",border:"none",color:"#f1f5f9",fontSize:13,fontFamily:"'DM Sans',system-ui,sans-serif",lineHeight:1.5,maxHeight:78,overflowY:"auto"}}
-                onInput={e=>{e.target.style.height="auto";e.target.style.height=Math.min(e.target.scrollHeight,78)+"px";}}
-              />
-              <button onClick={()=>send()} disabled={(!input.trim()&&!pendingImg)||loading}
-                style={{width:33,height:33,borderRadius:8,border:"none",background:(input.trim()||pendingImg)&&!loading?"linear-gradient(135deg,#f97316,#dc2626)":"rgba(255,255,255,0.07)",color:(input.trim()||pendingImg)&&!loading?"#fff":"rgba(255,255,255,0.22)",fontSize:15,cursor:(input.trim()||pendingImg)&&!loading?"pointer":"not-allowed",display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0,boxShadow:(input.trim()||pendingImg)&&!loading?"0 4px 12px rgba(249,115,22,.38)":"none",transition:"all .2s"}}>↑</button>
+              {openId===e.id&&<div style={{padding:"0 14px 14px",borderTop:"1px solid rgba(255,255,255,.06)",paddingTop:12,fontSize:12.5,color:"rgba(255,255,255,.7)",lineHeight:1.7,whiteSpace:"pre-wrap"}}>{e.reply}</div>}
             </div>
-            <div style={{fontSize:9,color:"rgba(255,255,255,0.18)",textAlign:"center",marginTop:5}}>
-              Conseils indicatifs • Consultez un professionnel pour toute réparation critique
-            </div>
-          </div>
-        </>}
+          );
+        })}
+
+        {/* Delete */}
+        <button onClick={()=>{if(window.confirm("Supprimer ce véhicule ?"))onDelete()}} style={{width:"100%",marginTop:16,padding:"12px",borderRadius:12,border:"1px solid rgba(239,68,68,.25)",background:"rgba(239,68,68,.06)",color:"#f87171",fontSize:13,fontWeight:600,cursor:"pointer"}}>
+          🗑️ Supprimer ce véhicule
+        </button>
       </div>
     </div>
-  </div>;
+  );
+}
+
+// ── BOTTOM NAV ──
+function BottomNav({tab,onChange,diagCount}){
+  const tabs=[["home","🏠","Accueil"],["chat","🔧","Diagnostic"],["dossiers","📁","Dossiers"]];
+  return(
+    <div style={{display:"flex",background:"rgba(0,0,0,.6)",borderTop:"1px solid rgba(255,255,255,.08)",backdropFilter:"blur(16px)",flexShrink:0,paddingBottom:"env(safe-area-inset-bottom)"}}>
+      {tabs.map(([k,ic,lb])=>(
+        <button key={k} onClick={()=>onChange(k)} style={{flex:1,padding:"10px 0 8px",border:"none",background:"none",cursor:"pointer",display:"flex",flexDirection:"column",alignItems:"center",gap:3}}>
+          <span style={{fontSize:22,lineHeight:1}}>{ic}</span>
+          <span style={{fontSize:10,fontWeight:600,color:tab===k?"#f97316":"rgba(255,255,255,.35)",transition:"color .2s"}}>{lb}</span>
+          {tab===k&&<span style={{width:18,height:2,borderRadius:2,background:"#f97316"}}/>}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+// ── APP ──
+function App(){
+  const [vehicles,setVehicles]=useState(ld);
+  const [tab,setTab]=useState("home");
+  const [activeVId,setActiveVId]=useState(null);
+  const [subView,setSubView]=useState(null); // "add"|"dossier"|"chat"
+  const [chatMode,setChatMode]=useState(null);
+
+  useEffect(()=>sv(vehicles),[vehicles]);
+
+  const addV=(form)=>{
+    const v={id:uid(),...form,history:[],createdAt:new Date().toISOString()};
+    setVehicles(p=>[...p,v]);
+    setActiveVId(v.id);
+    setSubView("chat");
+  };
+
+  const saveDiag=(vid,entry)=>{
+    setVehicles(p=>p.map(v=>v.id===vid?{...v,history:[...v.history,{id:uid(),date:new Date().toISOString(),...entry,status:"pending"}]}:v));
+  };
+
+  const updStatus=(vid,eid,status)=>{
+    setVehicles(p=>p.map(v=>v.id===vid?{...v,history:v.history.map(e=>e.id===eid?{...e,status}:e)}:v));
+  };
+
+  const delV=(id)=>{
+    setVehicles(p=>p.filter(v=>v.id!==id));
+    setSubView(null);setActiveVId(null);setTab("home");
+  };
+
+  const av=vehicles.find(v=>v.id===activeVId);
+
+  // Handle subViews
+  if(subView==="add") return <div style={{height:"100%",display:"flex",flexDirection:"column"}}><AddVehicle onSave={addV} onBack={()=>setSubView(null)}/></div>;
+  if(subView==="chat") return <div style={{height:"100%",display:"flex",flexDirection:"column"}}><ChatScreen vehicle={av||null} initialMode={chatMode} onBack={()=>{setSubView(null);setChatMode(null)}} onSaveDiag={av?(e)=>saveDiag(av.id,e):null}/></div>;
+  if(subView==="dossier"&&av) return <div style={{height:"100%",display:"flex",flexDirection:"column"}}><DossierScreen vehicle={av} onBack={()=>{setSubView(null)}} onChat={()=>setSubView("chat")} onDelete={()=>delV(av.id)} onStatusChange={(eid,st)=>updStatus(av.id,eid,st)}/></div>;
+
+  const handleQuickDiag=(action)=>{
+    if(action==="dossier"){setTab("dossiers");return;}
+    if(action==="photo"){setChatMode("photo");setSubView("chat");return;}
+    setSubView("chat");
+  };
+
+  const handleSelectVehicle=(vid)=>{
+    setActiveVId(vid);
+    if(tab==="dossiers") setSubView("dossier");
+    else setSubView("chat");
+  };
+
+  return(
+    <div style={{height:"100%",display:"flex",flexDirection:"column"}}>
+      <div style={{flex:1,overflow:"hidden"}}>
+        {tab==="home"&&<HomeScreen vehicles={vehicles} onNewVehicle={()=>setSubView("add")} onSelectVehicle={handleSelectVehicle} onQuickDiag={handleQuickDiag}/>}
+        {tab==="chat"&&<ChatScreen vehicle={null} onBack={()=>setTab("home")} onSaveDiag={null}/>}
+        {tab==="dossiers"&&(
+          <div style={{height:"100%",overflowY:"auto",background:"linear-gradient(160deg,#0a0f1e,#111827)",padding:"16px"}}>
+            <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:16}}>
+              <div style={{fontFamily:"'Rajdhani',sans-serif",fontSize:22,fontWeight:700,color:"#f1f5f9"}}>📁 Mes Dossiers</div>
+              <button onClick={()=>setSubView("add")} style={{padding:"6px 14px",borderRadius:20,border:"1px solid rgba(249,115,22,.4)",background:"rgba(249,115,22,.1)",color:"#f97316",fontSize:12,fontWeight:700,cursor:"pointer"}}>+ Ajouter</button>
+            </div>
+            {vehicles.length===0?(
+              <div style={{padding:"40px 20px",textAlign:"center"}}>
+                <div style={{fontSize:48,marginBottom:12}}>📁</div>
+                <div style={{fontSize:15,color:"rgba(255,255,255,.4)",fontWeight:600}}>Aucun dossier</div>
+                <div style={{fontSize:12,color:"rgba(255,255,255,.25)",marginTop:6}}>Ajoutez votre premier véhicule</div>
+                <button onClick={()=>setSubView("add")} style={{marginTop:16,padding:"10px 24px",borderRadius:20,border:"none",background:"linear-gradient(135deg,#f97316,#dc2626)",color:"#fff",fontSize:13,fontWeight:700,cursor:"pointer"}}>Créer un dossier</button>
+              </div>
+            ):vehicles.map(v=>{
+              const last=v.history[v.history.length-1];
+              const sev=last?gsv(last.reply):null;
+              const sevC=sev?SC[sev]:"#94a3b8";
+              return(
+                <div key={v.id} onClick={()=>{setActiveVId(v.id);setSubView("dossier")}} style={{padding:"14px 16px",borderRadius:16,background:"rgba(255,255,255,.05)",border:"1px solid rgba(255,255,255,.09)",cursor:"pointer",marginBottom:10,display:"flex",alignItems:"center",gap:12}}>
+                  <div style={{width:46,height:46,borderRadius:12,background:`${sevC}22`,border:`1px solid ${sevC}33`,display:"flex",alignItems:"center",justifyContent:"center",fontSize:22,flexShrink:0}}>🚗</div>
+                  <div style={{flex:1,minWidth:0}}>
+                    <div style={{fontWeight:700,fontSize:14,color:"#f1f5f9"}}>{v.brand} {v.model}</div>
+                    <div style={{fontSize:11,color:"rgba(255,255,255,.4)",marginTop:2}}>{v.year}{v.plate?` • ${v.plate}`:""}</div>
+                    <div style={{fontSize:11,color:"rgba(255,255,255,.3)",marginTop:3}}>{v.history.length} diagnostic{v.history.length!==1?"s":""}</div>
+                  </div>
+                  <div style={{color:"rgba(255,255,255,.3)",fontSize:20}}>›</div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+      <BottomNav tab={tab} onChange={setTab}/>
+    </div>
+  );
 }
 
 ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
 </script>
 
 <script>
-// ── PWA SERVICE WORKER ──────────────────────────────────────────────────────
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("/sw.js")
-      .then(reg => console.log("SW registered:", reg.scope))
-      .catch(err => console.log("SW error:", err));
-  });
-}
-
-// ── INSTALL BANNER ──────────────────────────────────────────────────────────
-let deferredPrompt = null;
-const banner = document.getElementById("install-banner");
-const installBtn = document.getElementById("install-btn");
-const dismissBtn = document.getElementById("dismiss-btn");
-
-window.addEventListener("beforeinstallprompt", e => {
-  e.preventDefault();
-  deferredPrompt = e;
-  // Show banner after 3 seconds
-  setTimeout(() => banner.classList.add("show"), 3000);
-});
-
-installBtn.addEventListener("click", async () => {
-  if (!deferredPrompt) return;
-  deferredPrompt.prompt();
-  const { outcome } = await deferredPrompt.userChoice;
-  deferredPrompt = null;
-  banner.classList.remove("show");
-});
-
-dismissBtn.addEventListener("click", () => banner.classList.remove("show"));
-
-// ── SPLASH SCREEN ────────────────────────────────────────────────────────────
-window.addEventListener("load", () => {
-  setTimeout(() => {
-    const splash = document.getElementById("splash");
-    splash.classList.add("hide");
-    setTimeout(() => splash.remove(), 700);
-  }, 2000);
-});
+if("serviceWorker"in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}
+window.addEventListener("load",()=>{setTimeout(()=>{const s=document.getElementById("splash");s.classList.add("hide");setTimeout(()=>s.remove(),800)},2200)});
 </script>
 </body>
 </html>
